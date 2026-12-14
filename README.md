@@ -1,33 +1,36 @@
-# FinSight - Financial Report Analysis Assistant
+# SolarSense - Solar Power Generation Forecasting
 
-**FinSight** is a **Retrieval-Augmented Generation (RAG)** financial analysis application built to answer questions on company annual reports, compare financial disclosures, and generate structured analysis reports with **traceable citations**.
+**SolarSense** is a machine learning forecasting and analytics prototype that predicts solar power generation using time-aligned plant generation and weather-sensor data.
 
-It retrieves relevant passages from indexed annual report PDFs and provides **cited responses**, **abstention** when supporting evidence is missing, comparative views, and an interactive **Streamlit** interface.
+It compares regression baselines and tree-based ensemble models using **chronological train/validation/test splits**, highlights **irradiation** as a top predictive feature, and provides an interactive **Streamlit** dashboard.
 
-**Research prototype notice:** This project was developed using publicly available company annual report PDFs for educational and analytical demonstration purposes. It does not constitute financial or investment advice.
+**Research prototype notice:** This project was developed and evaluated using the Kaggle Solar Power Generation Data dataset for forecasting and analytics demonstration. It is not validated for live grid dispatch or safety-critical control.
 
 ## Features
-- **Evidence-grounded question answering** with traceable document citations.
-- **Abstention handling** when questions are not supported by the indexed documents.
-- **Cross-company comparison** across annual reports (**Infosys** and **TCS**).
-- **Interactive Streamlit web application** (`finsight_app.py`) and comparative visualization (`finsight_comparison.html`).
-- **Technical report generation** (`reports/FinSight_Technical_Report.pdf`).
+- **Chronological data preparation** combining generation and weather-sensor records without random shuffle leakage.
+- **Feature engineering** with **33 engineered features** (including irradiation as a top predictive feature).
+- **Multi-model comparison** across persistence, linear, and ensemble regressors.
+- **Interactive Streamlit dashboard** (`app.py`), visual charts (`reports/figures`), and project report (`reports/SolarSense_Report.pdf`).
 
-## Knowledge Base & Indexing
-- **Documents:** **Infosys** (`infosys-1.pdf`) and **TCS** (`tcs1.pdf`) annual reports placed under `data/raw/`.
-- **Indexed Chunks:** **3,927** text chunks indexed in **FAISS** (`index/finsight.faiss`).
-- **Embeddings & Retrieval:** `sentence-transformers` (`all-MiniLM-L6-v2`) with **PyMuPDF (`fitz`)** PDF parsing.
+## Dataset
+- **Source:** [Solar Power Generation Data (Kaggle)](https://www.kaggle.com/datasets/anikannal/solar-power-generation-data)
+- **Aligned Records (Plant 1):** **3,157** rows (**107** missing 15-minute intervals between `2020-05-15` and `2020-06-17`).
+- **Chronological Splits:** **2,209** train rows, **474** validation rows, and **474** test rows.
 
-## Evaluation & Results
-Evaluated using `tests/evaluate_rag.py` across six benchmark queries:
+The raw dataset is not redistributed in this repository; please download it from the original source and follow its terms.
 
-| Metric | Value | Notes |
-|---|---:|---|
-| **Hit Rate** | **1.00** | Top retrieved passages matched expected evidence |
-| **MRR@3** | **1.00** | Relevant evidence ranked first within top-3 results |
-| **Average Keyword Recall** | **0.8889** | Across six evaluation queries |
+## Model and Evaluation
+Models were evaluated on held-out chronological splits using **MAE**, **RMSE**, and **$R^2$**:
 
-**Important:** Evaluation metrics reflect the tested benchmark queries over the local indexed annual reports and should be re-run whenever new documents or chunking settings are introduced.
+| Model | Test MAE | Test RMSE | Test $R^2$ |
+|---|---:|---:|---:|
+| **Ridge Regression (`ridge_baseline`)** | **314.35** | **561.61** | **0.9953** |
+| **Random Forest (`random_forest`)** | **233.07** | **497.71** | **0.9963** |
+| **Gradient Boosting (`gradient_boosting`)** | **241.15** | **486.07** | **0.9965** |
+
+*(Also benchmarked alongside a `persistence_lag1` baseline.)*
+
+**Important:** These results reflect historical Plant 1 15-minute intervals with missing sensor slots and should be independently reproduced across additional plants or weather regimes before operational use.
 
 ## Installation
 The application was tested locally on Windows.
@@ -35,38 +38,36 @@ The application was tested locally on Windows.
 1. Open **Command Prompt** in the project folder.
 2. Install dependencies:
    `python -m pip install -r requirements.txt`
-3. Build the index and run queries or evaluation:
-   `python ingest.py`
-   `python query.py`
-   `python tests/evaluate_rag.py`
+3. Run data preparation, feature engineering, training, and evaluation:
+   `python src/data_prep.py`
+   `python src/features.py`
+   `python src/train.py`
+   `python src/evaluate.py`
 4. Run the **Streamlit** application:
-   `python -m streamlit run finsight_app.py`
+   `python -m streamlit run app.py`
 
 ## Project Structure
 ```
-finsight/
-|-- finsight_app.py
-|-- ingest.py
-|-- query.py
-|-- finsight_comparison.html
+SolarSense/
+|-- app.py
 |-- requirements.txt
 |-- README.md
-|-- data/
-|   |-- raw/
-|-- index/
-|   |-- finsight.faiss
-|-- tests/
-|   |-- evaluate_rag.py
+|-- src/
+|   |-- data_prep.py
+|   |-- features.py
+|   |-- train.py
+|   |-- evaluate.py
 |-- reports/
-|   |-- FinSight_Technical_Report.pdf
+|   |-- SolarSense_Report.pdf
+|   |-- figures/
 ```
 
 ## Limitations and Future Improvements
-- Expand evaluation beyond the initial six-query benchmark set, including more out-of-scope abstention cases.
-- Improve parsing for dense multi-column financial tables and footnotes.
-- Add automated regression checks for chunking and retrieval settings.
-- Support additional reporting periods and companies.
+- Handle missing 15-minute intervals with explicit imputation or gap-aware modeling experiments.
+- Evaluate generalization across additional solar plants and seasonal conditions.
+- Add multi-step forecast horizon comparisons and automated unit tests for feature pipelines.
+- Inspect error residuals during rapid cloud or irradiation transitions.
 
 ## Acknowledgements
-- **Infosys** and **TCS** investor-relations annual reports (`infosys-1.pdf`, `tcs1.pdf`).
-- **FAISS**, **Sentence-Transformers**, **PyMuPDF**, **Streamlit**, and **FPDF2**.
+- **Kaggle Solar Power Generation Data** dataset contributors.
+- **scikit-learn**, **pandas**, **NumPy**, **Streamlit**, and **FPDF2**.
