@@ -1,70 +1,72 @@
-# PaperPilot - Research Paper Analysis Workflow
+# FinSight - Financial Report Analysis Assistant
 
-**PaperPilot** is a multi-agent research assistant prototype for ingesting academic PDFs, answering evidence-grounded questions with **strict abstention**, comparing research methodologies, and generating literature review PDFs behind a **human approval gate**.
+**FinSight** is a **Retrieval-Augmented Generation (RAG)** financial analysis application built to answer questions on company annual reports, compare financial disclosures, and generate structured analysis reports with **traceable citations**.
 
-It coordinates specialized agents and deterministic tools while recording **workflow state transitions**, **tool/error logs**, and **human approval** before exporting reports.
+It retrieves relevant passages from indexed annual report PDFs and provides **cited responses**, **abstention** when supporting evidence is missing, comparative views, and an interactive **Streamlit** interface.
 
-**Research prototype notice:** This project was built as an agentic AI workflow prototype using open-access research papers and local/mocked test evaluation. It is not a production research system.
+**Research prototype notice:** This project was developed using publicly available company annual report PDFs for educational and analytical demonstration purposes. It does not constitute financial or investment advice.
 
 ## Features
-- **Specialized multi-agent roles:** `RetrievalQAAgent`, `SynthesisAgent`, and `ReportAgent` coordinated by `AgentOrchestrator`.
-- **Evidence-grounded QA & abstention** with citations and refusal when context does not support an answer.
-- **Structured extraction & comparison** using **Pydantic** (`PaperAnalysis`) across papers.
-- **Workflow state, tool/error logging, and human approval gate** (`approved_export`) prior to writing `reports/PaperPilot_Project_Report.pdf`.
-- **Interactive Streamlit application** (`app.py`) and **GitHub Actions CI** (`.github/workflows/tests.yml`).
+- **Evidence-grounded question answering** with traceable document citations.
+- **Abstention handling** when questions are not supported by the indexed documents.
+- **Cross-company comparison** across annual reports (**Infosys** and **TCS**).
+- **Interactive Streamlit web application** (`finsight_app.py`) and comparative visualization (`finsight_comparison.html`).
+- **Technical report generation** (`reports/FinSight_Technical_Report.pdf`).
 
-## Knowledge Base & Setup
-- **Sample Corpus (`data/raw/`):** Open-access RAG papers such as `rag_lewis_2020.pdf`, `self_rag_asai_2023.pdf`, and `raptor_sarthi_2024.pdf` (excluded from Git).
-- **Core Stack:** **Python 3.14**, **PyMuPDF (`fitz`)**, **`sentence-transformers` (`all-MiniLM-L6-v2`)**, **FAISS**, **Pydantic**, **Google GenAI SDK**, **Streamlit**, and **FPDF2**.
+## Knowledge Base & Indexing
+- **Documents:** **Infosys** (`infosys-1.pdf`) and **TCS** (`tcs1.pdf`) annual reports placed under `data/raw/`.
+- **Indexed Chunks:** **3,927** text chunks indexed in **FAISS** (`index/finsight.faiss`).
+- **Embeddings & Retrieval:** `sentence-transformers` (`all-MiniLM-L6-v2`) with **PyMuPDF (`fitz`)** PDF parsing.
 
-## Testing and Evaluation
-Verified across **10 scenario tests** in `tests/eval_scenarios.py` (`Ran 10 tests in 1.860s - OK`) and automated via **GitHub Actions** (`.github/workflows/tests.yml`):
+## Evaluation & Results
+Evaluated using `tests/evaluate_rag.py` across six benchmark queries:
 
-| Scenario Group | What It Verifies |
-|---|---|
-| **Grounded QA & Abstention** | Cited answers on supported queries; strict abstention on unsupported queries |
-| **Error & Failure Logging** | Empty queries and tool runtime exceptions transition state and log errors |
-| **Comparison & Empty Corpus** | Cross-paper synthesis works; missing/empty paper sets fail cleanly |
-| **Human Approval Gate** | PDF export is blocked when `approved_export=False` and succeeds when `True` |
-| **State & End-to-End Trace** | State transitions are logged and end-to-end synthesis + export completes |
+| Metric | Value | Notes |
+|---|---:|---|
+| **Hit Rate** | **1.00** | Top retrieved passages matched expected evidence |
+| **MRR@3** | **1.00** | Relevant evidence ranked first within top-3 results |
+| **Average Keyword Recall** | **0.8889** | Across six evaluation queries |
 
-**Important:** Automated CI runs use deterministic mocks for external API calls and gitignored local files; live runs require valid API configuration and respect quota limits.
+**Important:** Evaluation metrics reflect the tested benchmark queries over the local indexed annual reports and should be re-run whenever new documents or chunking settings are introduced.
 
 ## Installation
-The project was tested locally on Windows.
+The application was tested locally on Windows.
 
 1. Open **Command Prompt** in the project folder.
 2. Install dependencies:
    `python -m pip install -r requirements.txt`
-3. Run unit and scenario tests:
-   `python -m unittest discover -s tests`
+3. Build the index and run queries or evaluation:
+   `python ingest.py`
+   `python query.py`
+   `python tests/evaluate_rag.py`
 4. Run the **Streamlit** application:
-   `python -m streamlit run app.py`
+   `python -m streamlit run finsight_app.py`
 
 ## Project Structure
 ```
-PaperPilot/
-|-- app.py
-|-- .env.example
+finsight/
+|-- finsight_app.py
+|-- ingest.py
+|-- query.py
+|-- finsight_comparison.html
 |-- requirements.txt
 |-- README.md
-|-- src/
+|-- data/
+|   |-- raw/
+|-- index/
+|   |-- finsight.faiss
 |-- tests/
-|   |-- test_paperpilot.py
-|   |-- eval_scenarios.py
+|   |-- evaluate_rag.py
 |-- reports/
-|   |-- PaperPilot_Project_Report.pdf
-|-- .github/
-|   |-- workflows/
-|       |-- tests.yml
+|   |-- FinSight_Technical_Report.pdf
 ```
 
 ## Limitations and Future Improvements
-- Add multi-hop citation graph traversal across related papers.
-- Support batch PDF upload and interactive agent/tool trace inspection in **Streamlit**.
-- Add automated faithfulness evaluation checks alongside abstention logic.
-- Expand live integration tests when API keys are configured.
+- Expand evaluation beyond the initial six-query benchmark set, including more out-of-scope abstention cases.
+- Improve parsing for dense multi-column financial tables and footnotes.
+- Add automated regression checks for chunking and retrieval settings.
+- Support additional reporting periods and companies.
 
 ## Acknowledgements
-- Open-access RAG research authors (**Lewis et al.**, **Asai et al.**, **Sarthi et al.**).
-- **FAISS**, **Sentence-Transformers**, **PyMuPDF**, **Pydantic**, **Google GenAI SDK**, **Streamlit**, and **FPDF2**.
+- **Infosys** and **TCS** investor-relations annual reports (`infosys-1.pdf`, `tcs1.pdf`).
+- **FAISS**, **Sentence-Transformers**, **PyMuPDF**, **Streamlit**, and **FPDF2**.
