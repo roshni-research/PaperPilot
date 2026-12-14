@@ -1,37 +1,17 @@
-# FinSight
-Financial Report Analysis Assistant
-**FinSight** is a Retrieval-Augmented Generation (RAG) financial research prototype that answers questions on company annual reports, compares disclosures across reports, and builds structured analysis summaries with traceable citations.
+# PaperPilot
+Agentic Research Paper Assistant & RAG Synthesizer
+**PaperPilot** is a Retrieval-Augmented Generation (RAG) and agentic research assistant prototype for indexing, querying, and synthesizing insights from research papers with grounded citations.
 
-It retrieves relevant passages from indexed annual report PDFs and provides cited answers, abstention when supporting evidence is missing, comparative views, and an interactive Streamlit web application.
+It combines local vector retrieval (ChromaDB), Gemini models, an agentic orchestrator, a 10-scenario evaluation suite, a Streamlit interface, and a 12-section technical report (reports/PaperPilot_Project_Report.pdf).
 
-**Research prototype notice:** This project was developed using publicly available company annual report PDFs (infosys-1.pdf and tcs1.pdf). It is not validated for financial advice or investment decisions.
+**Research prototype notice:** This project was developed for research exploration and academic demonstration. Outputs should be verified against primary sources and are not validated for production or clinical/financial decisions.
 
 ## Features
-- Evidence-grounded question answering across indexed annual reports:
-  - Infosys annual report (infosys-1.pdf)
-  - TCS annual report (tcs1.pdf)
-- Traceable source citations for retrieved passages.
-- Abstention when supporting evidence is not present in the knowledge base.
-- Cross-company comparison visualization (finsight_comparison.html).
-- Interactive Streamlit web application and report export (reports/FinSight_Technical_Report.pdf).
-
-## Knowledge Base
-- Indexed chunks: 3,927
-- Vector index: index/finsight.faiss
-- Embeddings: sentence-transformers (all-MiniLM-L6-v2) with PyMuPDF PDF ingestion.
-
-Source documents (data/raw/) are placed locally for ingestion and indexing. Please obtain original filings directly from their official investor-relations sources and follow applicable terms.
-
-## Evaluation and Results
-The retrieval and RAG pipeline was evaluated across six benchmark queries using tests/evaluate_rag.py.
-
-| Metric | Evaluation scope | Score |
-|---|---|---:|
-| Hit Rate | Six benchmark queries | 1.00 |
-| MRR@3 | Six benchmark queries | 1.00 |
-| Avg Keyword Recall | Six benchmark queries | 0.8889 |
-
-**Important:** These results are from the six-query benchmark evaluation over the local FinSight index. They should be independently re-run when changing chunking, retrieval parameters, or documents, and do not establish real-world financial or investment performance.
+- Local document indexing and semantic retrieval with ChromaDB.
+- Multi-step agentic orchestration and grounded citations.
+- Automated evaluation across **10 test scenarios** (tests/).
+- GitHub Actions CI workflow for automated checks.
+- Interactive **Streamlit** web application (app.py) and 12-section report (reports/PaperPilot_Project_Report.pdf).
 
 ## Installation
 The application was successfully tested locally on Windows.
@@ -41,56 +21,40 @@ The application was successfully tested locally on Windows.
 2. Install dependencies:
 
 python -m pip install -r requirements.txt
-3. Run ingestion, evaluation, and the application:
+3. Configure environment variables from .env.example and run the application:
 
-python ingest.py
-python tests/evaluate_rag.py
-python -m streamlit run finsight_app.py
+python -m streamlit run app.py
 4. Open http://localhost:8501 in your browser.
 
 ## Project Structure
 
-finsight/
+PaperPilot/
 
-|-- finsight_app.py
-
-|-- ingest.py
-
-|-- query.py
-
-|-- finsight_comparison.html
+|-- app.py
 
 |-- requirements.txt
 
+|-- .env.example
+
+|-- .gitignore
+
 |-- README.md
-
-|-- data/
-
-|   |-- raw/
-
-|-- index/
-
-|   |-- finsight.faiss
 
 |-- tests/
 
-|   |-- evaluate_rag.py
-
 |-- reports/
 
-|   |-- FinSight_Technical_Report.pdf
+|   |-- PaperPilot_Project_Report.pdf
 
 ## Limitations and Future Improvements
-- Expand evaluation beyond the initial six-query benchmark set with additional out-of-scope abstention cases.
-- Improve extraction for dense multi-column financial tables and footnotes.
-- Add automated regression checks for chunking and retrieval settings.
-- Support additional reporting periods and companies.
+- Expand benchmark coverage beyond the initial 10 evaluation scenarios.
+- Improve citation verification and handling of dense tables/figures in PDFs.
+- Add broader edge-case handling for missing context and abstention.
 
 ## Acknowledgements
-- Infosys and TCS annual report filings.
-- PyMuPDF and Sentence-Transformers.
-- FAISS and Plotly.
-- Streamlit and FPDF2.
+- Research papers and open-source RAG/agentic tooling.
+- ChromaDB, Google Gemini API, and Streamlit.
+- FPDF2.
 
 ## License
-Please check the source report and model terms before redistribution. A separate license for the project code may be added after reviewing applicable rights.
+Please check the terms of underlying papers, datasets, and APIs before redistribution. A separate license for the project code may be added after reviewing applicable rights.
