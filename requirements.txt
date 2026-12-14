@@ -1,0 +1,8 @@
+streamlit
+pymupdf
+sentence-transformers
+faiss-cpu
+pydantic
+google-genai
+python-dotenv
+fpdf2
