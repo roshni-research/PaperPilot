@@ -1,34 +1,35 @@
-# Financial Report Analysis Assistant
-FinSight is a Retrieval-Augmented Generation (RAG) financial analysis prototype that answers questions on company annual reports, compares disclosures across reports, and builds structured analysis summaries with traceable citations.
+# Solar Power Generation Forecasting
+SolarSense is a machine learning forecasting and analytics prototype that predicts solar power generation using time-aligned generation and weather-sensor data.
 
-It retrieves relevant passages from indexed annual report PDFs and provides cited answers, abstention when supporting evidence is missing, comparative views, and an interactive Streamlit interface.
+It compares regression baselines and tree-based models on chronological splits, highlights top predictive features such as irradiation, and provides an interactive Streamlit dashboard.
 
-**Research prototype notice:** This project was developed using public annual report PDFs for educational and analytical demonstration. It does not constitute financial or investment advice.
+**Research prototype notice:** This project was developed and evaluated using the Kaggle Solar Power Generation Data dataset. It is not validated for live grid dispatch or safety-critical control.
 
 ## Features
-- Evidence-grounded question answering with traceable document citations:
-  - Infosys annual report (`infosys-1.pdf`)
-  - TCS annual report (`tcs1.pdf`)
-- Abstention when evidence is insufficient in the indexed corpus.
-- Cross-company comparison view (`finsight_comparison.html`).
-- Technical report export (`reports/FinSight_Technical_Report.pdf`).
-- Interactive Streamlit web application.
+- Chronological time-series alignment across generation and weather sensors:
+  - Plant 1 aligned dataset: 3,157 rows
+  - Missing 15-minute intervals: 107 slots (2020-05-15 to 2020-06-17)
+- Feature engineering with 33 engineered features (irradiation top feature).
+- Chronological train/validation/test split (2,209 train / 474 val / 474 test).
+- Multi-model comparison and interactive Streamlit dashboard.
 
-## Knowledge Base
-- **Documents:** Infosys (`infosys-1.pdf`) and TCS (`tcs1.pdf`) annual reports in `data/raw/`
-- **Indexed chunks:** 3,927
-- **Vector index:** `index/finsight.faiss` (`all-MiniLM-L6-v2` + PyMuPDF)
+## Dataset
+- Source: [Solar Power Generation Data (Kaggle)](https://www.kaggle.com/datasets/anikannal/solar-power-generation-data)
+- Aligned rows: 3,157
+- Train / Validation / Test split: 2,209 / 474 / 474
 
-## Evaluation and Results
-Evaluated across six benchmark queries using `tests/evaluate_rag.py`.
+The raw dataset is not included in this repository. Please obtain it from the original source and follow its terms.
 
-| Metric | Value | Notes |
-|---|---:|---|
-| Hit Rate | 1.00 | Top retrieved passages matched expected evidence |
-| MRR@3 | 1.00 | Relevant evidence ranked first in top-3 |
-| Avg Keyword Recall | 0.8889 | Across six evaluation queries |
+## Model and Evaluation
+Models were evaluated on held-out chronological data using MAE, RMSE, and R2.
 
-**Important:** These results reflect the tested six-query benchmark on the local indexed annual reports. They should be independently re-run on new documents or chunk configurations and do not establish general financial forecasting accuracy.
+| Model | Test MAE | Test RMSE | Test R2 |
+|---|---:|---:|---:|
+| Ridge Regression (`ridge_baseline`) | 314.35 | 561.61 | 0.9953 |
+| Random Forest (`random_forest`) | 233.07 | 497.71 | 0.9963 |
+| Gradient Boosting (`gradient_boosting`) | 241.15 | 486.07 | 0.9965 |
+
+**Important:** These results are from Plant 1 of the Kaggle Solar Power Generation Data dataset with chronological splits and should be independently reproduced across additional plants and conditions. They do not establish real-world grid-operations generalization.
 
 ## Installation
 The application was successfully tested locally on Windows.
@@ -37,39 +38,38 @@ The application was successfully tested locally on Windows.
 2. Install dependencies:
 
 python -m pip install -r requirements.txt
-3. Build index, run evaluation, and launch the application:
+3. Run pipeline scripts and launch the application:
 
-python ingest.py
-python tests/evaluate_rag.py
-python -m streamlit run finsight_app.py
+python src/data_prep.py
+python src/features.py
+python src/train.py
+python src/evaluate.py
+python -m streamlit run app.py
 4. Open http://localhost:8501 in your browser.
 
 ## Project Structure
 
-finsight/
-|-- finsight_app.py
-|-- ingest.py
-|-- query.py
-|-- finsight_comparison.html
+SolarSense/
+|-- app.py
 |-- requirements.txt
 |-- README.md
-|-- data/
-|   |-- raw/
-|-- index/
-|   |-- finsight.faiss
-|-- tests/
-|   |-- evaluate_rag.py
+|-- src/
+|   |-- data_prep.py
+|   |-- features.py
+|   |-- train.py
+|   |-- evaluate.py
 |-- reports/
-|   |-- FinSight_Technical_Report.pdf
+|   |-- SolarSense_Report.pdf
+|   |-- figures/
 
 ## Limitations and Future Improvements
-- Expand evaluation beyond the initial six-query set with more out-of-scope abstention tests.
-- Improve extraction for dense multi-column financial tables and footnotes.
-- Add automated regression tests for chunking and retrieval settings.
-- Support additional reporting periods and companies.
+- Evaluate on additional solar plants and seasonal periods.
+- Test explicit handling for the 107 missing 15-minute intervals.
+- Inspect prediction errors during rapid cloud cover and irradiation shifts.
+- Add automated unit tests for data preparation and feature engineering.
 
 ## Acknowledgements
-- Infosys and TCS investor-relations annual reports.
-- PyMuPDF and Sentence-Transformers.
-- FAISS.
-- Streamlit and FPDF2.
+- Kaggle Solar Power Generation Data dataset.
+- scikit-learn, pandas, and NumPy.
+- Streamlit.
+- FPDF2.
