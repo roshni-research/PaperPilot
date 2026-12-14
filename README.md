@@ -1,29 +1,29 @@
 # FinSight
 Financial Report Analysis Assistant
-FinSight is a Retrieval-Augmented Generation (RAG) financial research prototype that answers questions on company annual reports, compares disclosures across reports, and generates technical report summaries with traceable citations.
+**FinSight** is a Retrieval-Augmented Generation (RAG) financial research prototype that answers questions on company annual reports, compares disclosures across reports, and builds structured analysis summaries with traceable citations.
 
-It retrieves relevant passages from indexed annual report PDFs and provides cited answers, abstention when supporting evidence is missing, comparative charts, and an interactive Streamlit web application.
+It retrieves relevant passages from indexed annual report PDFs and provides cited answers, abstention when supporting evidence is missing, comparative views, and an interactive Streamlit web application.
 
-**Research prototype notice:** This project was developed using publicly available company annual report PDFs (`infosys-1.pdf` and `tcs1.pdf`). It is not validated for financial advice or investment decisions.
+**Research prototype notice:** This project was developed using publicly available company annual report PDFs (infosys-1.pdf and tcs1.pdf). It is not validated for financial advice or investment decisions.
 
 ## Features
 - Evidence-grounded question answering across indexed annual reports:
-  - Infosys FY 2026 annual report (`infosys-1.pdf`)
-  - TCS FY 2026 annual report (`tcs1.pdf`)
+  - Infosys annual report (infosys-1.pdf)
+  - TCS annual report (tcs1.pdf)
 - Traceable source citations for retrieved passages.
 - Abstention when supporting evidence is not present in the knowledge base.
-- Cross-company comparison visualization (`finsight_comparison.html`).
-- Interactive Streamlit web application and technical report export (`reports/FinSight_Technical_Report.pdf`).
+- Cross-company comparison visualization (finsight_comparison.html).
+- Interactive Streamlit web application and report export (reports/FinSight_Technical_Report.pdf).
 
 ## Knowledge Base
 - Indexed chunks: 3,927
-- Vector index: `index/finsight.faiss`
-- Embeddings: `sentence-transformers` (`all-MiniLM-L6-v2`) with `pymupdf` PDF ingestion.
+- Vector index: index/finsight.faiss
+- Embeddings: sentence-transformers (all-MiniLM-L6-v2) with PyMuPDF PDF ingestion.
 
-Source documents (`data/raw/`) are placed locally for ingestion and indexing. Please obtain original filings directly from their official investor-relations sources and follow applicable terms.
+Source documents (data/raw/) are placed locally for ingestion and indexing. Please obtain original filings directly from their official investor-relations sources and follow applicable terms.
 
 ## Evaluation and Results
-The retrieval and RAG pipeline was evaluated across six benchmark queries using `tests/evaluate_rag.py`.
+The retrieval and RAG pipeline was evaluated across six benchmark queries using tests/evaluate_rag.py.
 
 | Metric | Evaluation scope | Score |
 |---|---|---:|
